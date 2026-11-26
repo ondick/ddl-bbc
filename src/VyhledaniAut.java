@@ -1,12 +1,16 @@
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
 public class VyhledaniAut {
+
+    // Přetížená metoda pro 1. úkol (bez barvy)
     public static void vyhledejAuta(Connection conn, String znacka, String model, Integer maxKm) throws SQLException {
+        vyhledejAuta(conn, znacka, model, maxKm, null);
+    }
+
+    // Hlavní metoda včetně barvy (pro 2. úkol)
+    public static void vyhledejAuta(Connection conn, String znacka, String model, Integer maxKm, String barva) throws SQLException {
         StringBuilder sql = new StringBuilder("SELECT * FROM auta WHERE 1=1");
         List<Object> parametry = new ArrayList<>();
 
@@ -22,6 +26,10 @@ public class VyhledaniAut {
             sql.append(" AND najete_km <= ?");
             parametry.add(maxKm);
         }
+        if (barva != null && !barva.isEmpty()) {
+            sql.append(" AND barva = ?");
+            parametry.add(barva);
+        }
 
         try (PreparedStatement pstmt = conn.prepareStatement(sql.toString())) {
             for (int i = 0; i < parametry.size(); i++) {
@@ -32,16 +40,27 @@ public class VyhledaniAut {
                 boolean nalezeno = false;
                 while (rs.next()) {
                     nalezeno = true;
-                    System.out.printf("ID: %d | SPZ: %s | %s %s | Rok: %d | Najeto: %d km%n",
+                    // Zjistíme, zda už v tabulce existuje sloupec barva
+                    String barvaInfo = "";
+                    try {
+                        String b = rs.getString("barva");
+                        if (b != null) barvaInfo = ", Barva: " + b;
+                    } catch (SQLException ignored) {
+                        // Sloupec barva ještě nebyl přidán (stav v úkolu 1)
+                    }
+
+                    System.out.printf("ID: %d | SPZ: %s | %s %s | Rok: %s | Najeto: %.1f km%s%n",
                             rs.getInt("id_auta"),
                             rs.getString("spz"),
                             rs.getString("znacka"),
                             rs.getString("model"),
-                            rs.getInt("rok_vyroby"),
-                            rs.getInt("najete_km"));
+                            rs.getString("rok_vyroby"), // getString funguje pro INT i VARCHAR(4)
+                            rs.getDouble("najete_km"),
+                            barvaInfo
+                    );
                 }
                 if (!nalezeno) {
-                    System.out.println("Zadaným kritériím neodpovídá žádné auto.");
+                    System.out.println("Žádné auto neodpovídá zadaným kritériím.");
                 }
             }
         }

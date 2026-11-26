@@ -2,7 +2,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Main {
+public class    Main {
     public static void main(String[] args) throws SQLException {
         final String URL = "jdbc:mysql://localhost/pujcovaniauticek";
         final String USER = "root";
@@ -30,6 +30,17 @@ public class Main {
 
                 System.out.println("--- Výsledek vyhledávání (Škoda Octavia do 100 000 km) ---");
                 VyhledaniAut.vyhledejAuta(conn, "Škoda", "Octavia", 100000);
+
+                stmt.executeUpdate("ALTER TABLE auta ADD COLUMN barva VARCHAR(30)");
+
+                stmt.executeUpdate("UPDATE auta SET barva = 'Stříbrná' WHERE id_auta = 1");
+                stmt.executeUpdate("UPDATE auta SET barva = 'Modrá' WHERE id_auta = 2");
+                stmt.executeUpdate("UPDATE auta SET barva = 'Černá' WHERE id_auta = 3");
+                stmt.executeUpdate("UPDATE auta SET barva = 'Bílá' WHERE id_auta = 4");
+                stmt.executeUpdate("UPDATE auta SET barva = 'Červená' WHERE id_auta = 5");
+
+                System.out.println("\n--- 2. ÚKOL: Vyhledávání s barvou (Škoda, barva Stříbrná) ---");
+                VyhledaniAut.vyhledejAuta(conn, "Škoda", null, null, "Stříbrná");
 
             } catch (SQLException e) {
                 System.err.println("Nastala chyba při práci s databází.");
